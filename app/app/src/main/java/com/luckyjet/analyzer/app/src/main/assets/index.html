@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Jet Analyzer</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 { color: #35d9a0; text-align: center; }
+.card {
+  background: #1d2a3d;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+.value { font-size: 25px; color: #35d9a0; }
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #35d9a0;
+  color: #101827;
+  font-size: 17px;
+  font-weight: bold;
+}
+.notice { color: #ffc76b; font-size: 13px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>LUCKY JET ANALYZER</h1>
+
+<div class="card">
+  <h3>Statut des données</h3>
+  <div id="status">Connexion...</div>
+</div>
+
+<div class="card">
+  <h3>Statistiques du modèle</h3>
+  <p>Source : <span class="value" id="sample">--</span></p>
+  <p>RTP théorique : <span class="value" id="average">--</span></p>
+</div>
+
+<div class="card">
+  <h3>Estimation statistique</h3>
+  <p id="analysis">En attente des données...</p>
+  <p id="risk">Risque : non évalué</p>
+</div>
+
+<button onclick="loadData()">ACTUALISER</button>
+
+<div class="card notice">
+  Les données sont simulées et ne proviennent pas des manches
+  réelles de 1win. Les résultats sont indépendants.
+  Aucune estimation ne garantit le prochain multiplicateur.
+  Cet outil ne place aucun pari.
+</div>
+
+<script>
+async function loadData() {
+  document.getElementById("status").textContent = "Chargement...";
+
+  try {
+    const response = await fetch(
+      "https://luckyjettracker.com/api/v1/game.json"
+    );
+    if (!response.ok) throw new Error("Erreur réseau");
+
+    const data = await response.json();
+
+    document.getElementById("sample").textContent =
+      data.meta?.source || "Simulation";
+
+    document.getElementById("average").textContent =
+      data.meta?.rtp ? data.meta.rtp + "%" : "Non disponible";
+
+    document.getElementById("analysis").textContent =
+      "Aucune prédiction fiable du prochain tour n'est possible.";
+
+    document.getElementById("risk").textContent =
+      "Risque : élevé — résultat aléatoire";
+
+    document.getElementById("status").textContent =
+      "Données statistiques chargées";
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Connexion impossible";
+  }
+}
+
+loadData();
+setInterval(loadData, 1800000);
+</script>
+</body>
+  </html>
+  
